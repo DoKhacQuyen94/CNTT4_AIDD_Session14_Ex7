@@ -23,7 +23,22 @@ function main(args) {
     console.log(`Phí: ${money(calculateFee(type, timeIn, timeOut))}`);
     return 0;
   }
-  console.error(`Lệnh không có: ${command === undefined ? '(trống)' : command}. Các lệnh: tickets, fee`);
+  if (command === 'find') {
+    const { openDb } = require('./db');
+    const { findTickets, formatLookupLine, notifyOwner } = require('./lookup');
+    const tickets = findTickets(openDb(), rest[0] || '');
+    if (tickets.length === 0) {
+      console.log('Không tìm thấy vé nào.');
+      return 0;
+    }
+    console.log(`Tìm thấy ${tickets.length} vé:`);
+    for (const t of tickets) {
+      console.log(formatLookupLine(t));
+      notifyOwner(t);
+    }
+    return 0;
+  }
+  console.error(`Lệnh không có: ${command === undefined ? '(trống)' : command}. Các lệnh: tickets, fee, find`);
   return 1;
 }
 
